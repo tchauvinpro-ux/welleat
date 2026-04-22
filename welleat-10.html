@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="theme-color" content="#00577d"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Réappro"/>
+
+<title>Réappro — Welleat</title>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Raleway',sans-serif;background:#eaf5f2;color:#072422;}
+
+/* ─── APP SHELL ─── */
+#app{position:fixed;inset:0;max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:#f5fff9;overflow:hidden;}
+
+/* ─── HEADER ─── */
+.hdr{flex-shrink:0;background:linear-gradient(135deg,#00577d,#47a196);padding:env(safe-area-inset-top,0) 0 0;}
+.hdr-inner{padding:14px 18px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.hdr-logo{display:flex;align-items:center;gap:6px;cursor:pointer;flex-shrink:0;}
+.hdr-logo-img{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,0.35);object-fit:cover;flex-shrink:0;}
+.hdr-logo-text{font-size:15px;font-weight:700;color:#fff;letter-spacing:0.14em;text-transform:uppercase;line-height:1;}
+.hdr-logo-sub{font-size:8px;color:rgba(255,255,255,0.6);letter-spacing:0.1em;text-transform:uppercase;margin-top:2px;}
+.hdr-right{display:flex;align-items:center;gap:8px;}
+.hdr-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:6px 12px;color:#fff;font-size:11px;font-weight:500;font-family:'Raleway',sans-serif;cursor:pointer;white-space:nowrap;}
+
+/* ─── PROGRESS IN HEADER ─── */
+.hdr-progress{padding:0 18px 12px;}
+.hdr-prog-row{display:flex;justify-content:space-between;margin-bottom:5px;}
+.hdr-prog-lbl{font-size:9px;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:0.08em;}
+.hdr-prog-val{font-size:9px;font-weight:600;color:#fff;}
+.hdr-prog-bar{height:3px;background:rgba(255,255,255,0.2);border-radius:10px;overflow:hidden;}
+.hdr-prog-fill{height:100%;background:rgba(255,255,255,0.85);border-radius:10px;transition:width .4s;}
+
+/* ─── SUBSTEPS ─── */
+.hdr-substeps{display:flex;gap:5px;padding:0 18px 12px;}
+.hdr-sub{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.hdr-sub-bar{height:2.5px;width:100%;border-radius:10px;background:rgba(255,255,255,0.2);}
+.hdr-sub-bar.active{background:#fff;}
+.hdr-sub-bar.done{background:rgba(255,255,255,0.45);}
+.hdr-sub-lbl{font-size:8px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:.05em;}
+.hdr-sub-lbl.active,.hdr-sub-lbl.done{color:rgba(255,255,255,0.85);}
+
+/* ─── SCREENS ─── */
+.screen{display:none;flex:1;overflow:hidden;flex-direction:column;}
+.screen.active{display:flex;}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 90px;}
+
+/* ─── BOTTOM NAV ─── */
+.bnav{flex-shrink:0;background:#fff;border-top:1px solid #d4ebe5;display:flex;padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -3px 16px rgba(0,125,110,0.08);}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 10px;border:none;background:transparent;cursor:pointer;}
+.bnav-ico{font-size:20px;line-height:1;}
+.bnav-lbl{font-size:9px;font-weight:600;color:#b0ccc8;text-transform:uppercase;letter-spacing:.07em;font-family:'Raleway',sans-serif;}
+.bnav-btn.active .bnav-lbl{color:#007d6e;}
+
+/* ─── SIDEBAR ─── */
+.sb-overlay{position:fixed;inset:0;background:rgba(7,36,34,.55);z-index:300;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(2px);}
+.sb-overlay.open{opacity:1;pointer-events:all;}
+.sb{position:fixed;left:0;top:0;bottom:0;width:272px;background:#fff;z-index:301;transform:translateX(-100%);transition:transform .32s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:6px 0 30px rgba(0,0,0,.18);}
+.sb.open{transform:translateX(0);}
+.sb-hdr{background:linear-gradient(135deg,#00577d,#47a196);padding:48px 18px 18px;position:relative;}
+.sb-close{position:absolute;right:12px;top:12px;width:28px;height:28px;background:rgba(255,255,255,.15);border:none;border-radius:50%;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.sb-logo-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.sb-logo-img{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.3);object-fit:cover;}
+.sb-name{font-size:17px;font-weight:700;color:#fff;letter-spacing:.12em;text-transform:uppercase;}
+.sb-sub{font-size:8px;color:rgba(255,255,255,.6);letter-spacing:.1em;text-transform:uppercase;margin-top:2px;}
+.sb-date{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:4px 12px;font-size:11px;color:#fff;font-weight:500;}
+.sb-body{flex:1;overflow-y:auto;padding:8px 0;}
+.sb-sec{font-size:9px;font-weight:700;color:#aacdc8;text-transform:uppercase;letter-spacing:.12em;padding:12px 18px 5px;}
+.sb-item{display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;transition:background .15s;}
+.sb-item:active{background:#f0faf7;}
+.sb-item.active{background:#e8f7f3;border-right:3px solid #007d6e;}
+.sb-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.sb-info{flex:1;}
+.sb-lbl{font-size:13px;font-weight:600;color:#072422;font-family:'Raleway',sans-serif;}
+.sb-item.active .sb-lbl{color:#007d6e;}
+.sb-desc{font-size:10px;color:#aacdc8;margin-top:1px;}
+.sb-badge{background:#007d6e;color:#fff;border-radius:20px;padding:1px 8px;font-size:10px;font-weight:700;font-family:'DM Mono',monospace;flex-shrink:0;}
+.sb-div{height:1px;background:#eaf5f2;margin:6px 18px;}
+.sb-footer{padding:14px 18px;border-top:1px solid #eaf5f2;}
+.sb-ver{font-size:9px;color:#c0dbd6;font-family:'DM Mono',monospace;}
+
+/* ─── SECTION HEADER ─── */
+.sec-hdr{font-size:10px;font-weight:700;color:#47a196;text-transform:uppercase;letter-spacing:.14em;margin-bottom:12px;}
+
+/* ─── CARDS ─── */
+.card{background:#fff;border:1.5px solid #d4ebe5;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,125,110,0.06);}
+.card-row{display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .18s;}
+.card-row:active{opacity:.85;}
+.card-ico{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.card-body{flex:1;}
+.card-title{font-size:15px;font-weight:600;color:#072422;}
+.card-sub{font-size:11px;color:#7aada6;margin-top:2px;}
+.card-tag{display:inline-block;font-size:9px;font-weight:600;background:#e8f7f3;color:#007d6e;border-radius:20px;padding:2px 9px;margin-top:5px;text-transform:uppercase;letter-spacing:.06em;}
+.card-arrow{color:#c0dbd6;font-size:20px;flex-shrink:0;}
+
+/* ─── FRIGO CARD ─── */
+.frigo-card{background:#fff;border:1.5px solid #d4ebe5;border-radius:14px;padding:13px 16px;margin-bottom:9px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:all .18s;box-shadow:0 2px 8px rgba(0,125,110,0.04);}
+.frigo-card:active:not(.done){opacity:.85;}
+.frigo-card.done{border-color:#b8e0d5;opacity:.7;cursor:default;}
+.frigo-dot{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:#e8f7f3;flex-shrink:0;}
+.frigo-dot.done{background:#d0f0e6;}
+.frigo-name{font-size:13px;font-weight:700;color:#007d6e;flex:1;}
+.frigo-badge{font-size:9px;font-weight:600;padding:3px 9px;border-radius:20px;text-transform:uppercase;flex-shrink:0;}
+.frigo-badge.pending{background:#e8f7f3;color:#007d6e;border:1px solid #b0ddd5;}
+.frigo-badge.done{background:#d0f0e6;color:#0a7a50;border:1px solid #a0d9c3;}
+
+/* ─── CONTENT ─── */
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 16px 90px;display:flex;flex-direction:column;gap:16px;}
+.chip{display:inline-flex;align-items:center;background:#e8f7f3;border:1px solid #b0ddd5;border-radius:20px;padding:4px 12px;font-size:10px;font-weight:700;color:#007d6e;text-transform:uppercase;letter-spacing:.08em;}
+.page-title{font-size:22px;font-weight:300;color:#072422;line-height:1.2;margin-top:6px;}
+.page-title b{font-weight:700;}
+.page-sub{font-size:13px;color:#7aada6;line-height:1.6;}
+.field-lbl{font-size:10px;font-weight:700;color:#47a196;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px;}
+.field-ta{width:100%;background:#fff;border:1.5px solid #d4ebe5;border-radius:12px;padding:13px 15px;color:#072422;font-size:14px;font-family:'Raleway',sans-serif;outline:none;resize:none;min-height:120px;line-height:1.6;}
+.field-ta:focus{border-color:#47a196;}
+.field-ta::placeholder{color:#c0dbd6;}
+.char-ct{font-size:10px;color:#b0ccc8;font-family:'DM Mono',monospace;text-align:right;margin-top:4px;}
+
+/* ─── CAMERA ─── */
+.cam-zone{background:#fff;border:2px dashed #c0dbd6;border-radius:16px;min-height:195px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.cam-zone.has-photo{border-style:solid;border-color:#47a196;padding:0;}
+.cam-zone img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block;min-height:195px;}
+.cam-ph{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px;}
+.cam-ico{width:54px;height:54px;background:linear-gradient(135deg,#00577d,#47a196);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 14px rgba(0,87,125,.25);}
+.cam-lbl{font-size:14px;font-weight:600;color:#007d6e;}
+.cam-sub{font-size:11px;color:#aacdc8;}
+.cam-retake{position:absolute;bottom:10px;right:10px;background:rgba(7,36,34,.75);border:none;border-radius:8px;padding:5px 11px;font-size:11px;color:#fff;font-family:'Raleway',sans-serif;font-weight:500;cursor:pointer;}
+
+/* ─── BUTTONS ─── */
+.btn-row{display:flex;gap:10px;margin-top:auto;}
+.btn{flex:1;padding:15px;border:none;border-radius:14px;font-size:14px;font-weight:600;font-family:'Raleway',sans-serif;cursor:pointer;transition:all .18s;}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:linear-gradient(135deg,#00577d,#47a196);color:#fff;box-shadow:0 4px 16px rgba(0,87,125,.28);}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-back{flex:0 0 52px;background:#fff;border:1.5px solid #d4ebe5;color:#7aada6;font-size:17px;}
+.btn-ghost{background:#fff;border:1.5px solid #d4ebe5;color:#7aada6;}
+
+/* ─── RECAP CARD ─── */
+.recap{background:#fff;border:1.5px solid #d4ebe5;border-radius:14px;overflow:hidden;}
+.recap-row{padding:12px 16px;border-bottom:1px solid #eaf5f2;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.recap-row:last-child{border-bottom:none;}
+.recap-k{font-size:10px;font-weight:700;color:#aacdc8;text-transform:uppercase;letter-spacing:.09em;flex-shrink:0;}
+.recap-v{font-size:13px;color:#072422;font-weight:500;text-align:right;}
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:13px 14px;}
+.photo-lbl{font-size:9px;font-weight:700;color:#aacdc8;text-transform:uppercase;letter-spacing:.09em;margin-bottom:4px;}
+.photo-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;border:1px solid #d4ebe5;}
+.photo-empty{width:100%;aspect-ratio:4/3;background:#f5fff9;border-radius:9px;border:1px dashed #c0dbd6;display:flex;align-items:center;justify-content:center;font-size:18px;color:#c0dbd6;}
+
+/* ─── SUCCESS ─── */
+.success-ico{width:68px;height:68px;background:linear-gradient(135deg,#00577d,#47a196);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 22px rgba(0,87,125,.3);margin:0 auto 10px;}
+
+/* ─── CALENDRIER ─── */
+.cal-wrap{background:#fff;border:1.5px solid #d4ebe5;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(0,125,110,.06);}
+.cal-hdr{background:linear-gradient(135deg,#00577d,#47a196);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;}
+.cal-month{font-size:15px;font-weight:700;color:#fff;text-transform:capitalize;}
+.cal-nav{width:32px;height:32px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);border-radius:50%;color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.cal-grid{padding:10px;}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px;}
+.cal-dow-lbl{text-align:center;font-size:9px;font-weight:700;color:#aacdc8;text-transform:uppercase;letter-spacing:.06em;padding:3px 0;}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:13px;font-weight:500;color:#072422;cursor:pointer;border:none;background:transparent;transition:all .15s;position:relative;}
+.cal-day:active{transform:scale(.9);}
+.cal-day.today{background:#e8f7f3;color:#007d6e;font-weight:700;border:1.5px solid #47a196;}
+.cal-day.selected{background:linear-gradient(135deg,#00577d,#47a196)!important;color:#fff!important;font-weight:700;box-shadow:0 2px 8px rgba(0,87,125,.35);}
+.cal-day.other{color:#c0dbd6;}
+.cal-day.empty{cursor:default;}
+.cal-day.has-data::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:3.5px;height:3.5px;border-radius:50%;background:#47a196;}
+.cal-day.selected.has-data::after{background:rgba(255,255,255,.7);}
+.cal-confirm{background:#e8f7f3;border:1px solid #b0ddd5;border-radius:12px;padding:11px 15px;display:flex;align-items:center;gap:10px;margin-top:12px;}
+.cal-confirm-date{font-size:13px;font-weight:600;color:#007d6e;text-transform:capitalize;flex:1;}
+
+/* ─── INVENDUS ─── */
+.inv-total-row{background:#fff;border:1.5px solid #d4ebe5;border-radius:12px;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.inv-total-lbl{font-size:12px;color:#7aada6;font-weight:500;}
+.inv-total-num{font-size:20px;font-weight:700;color:#007d6e;font-family:'DM Mono',monospace;}
+.inv-plat{background:#fff;border:1.5px solid #d4ebe5;border-radius:14px;overflow:hidden;margin-bottom:10px;}
+.inv-plat-hdr{background:linear-gradient(135deg,#00577d,#47a196);padding:12px 15px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+.inv-plat-title{font-size:13px;font-weight:700;color:#fff;display:flex;align-items:center;gap:7px;}
+.inv-plat-badge{background:rgba(255,255,255,.2);border-radius:20px;padding:2px 9px;font-size:10px;color:#fff;font-weight:600;}
+.inv-plat-badge.has{background:rgba(255,255,255,.35);}
+.inv-plat-arrow{font-size:16px;color:rgba(255,255,255,.75);transition:transform .22s;}
+.inv-plat-arrow.open{transform:rotate(90deg);}
+.inv-plat-body{display:none;}
+.inv-plat-body.open{display:block;}
+.inv-sub-row{display:flex;align-items:center;padding:11px 15px;border-top:1px solid #eaf5f2;gap:10px;}
+.inv-sub-dot{width:7px;height:7px;border-radius:50%;background:#d4ebe5;flex-shrink:0;transition:background .2s;}
+.inv-sub-dot.on{background:#47a196;}
+.inv-sub-lbl{flex:1;font-size:13px;font-weight:500;color:#072422;}
+.inv-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.inv-simple{background:#fff;border:1.5px solid #d4ebe5;border-radius:14px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:9px;transition:all .2s;}
+.inv-simple.on{border-color:#47a196;box-shadow:0 2px 10px rgba(0,125,110,.14);}
+.inv-simple-ico{font-size:24px;}
+.inv-simple-lbl{font-size:11px;font-weight:600;color:#072422;text-align:center;line-height:1.3;}
+.inv-counter{display:flex;align-items:center;gap:11px;}
+.inv-btn{width:32px;height:32px;border-radius:50%;border:none;font-size:19px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.inv-btn:active{transform:scale(.88);}
+.inv-minus{background:#e8f7f3;color:#007d6e;}
+.inv-plus{background:linear-gradient(135deg,#00577d,#47a196);color:#fff;box-shadow:0 2px 8px rgba(0,87,125,.28);}
+.inv-qty{font-size:18px;font-weight:700;color:#c0dbd6;min-width:22px;text-align:center;font-family:'DM Mono',monospace;transition:color .2s;}
+.inv-qty.on{color:#007d6e;}
+.inv-sub-qty{font-size:15px;font-weight:700;color:#c0dbd6;min-width:22px;text-align:center;font-family:'DM Mono',monospace;transition:color .2s;}
+.inv-sub-qty.on{color:#007d6e;}
+
+/* ─── ANALYTICS ─── */
+.anal-wrap{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 90px;background:#eaf5f2;}
+.period-tabs{display:flex;gap:7px;padding:13px 16px 0;}
+.ptab{flex:1;padding:9px 6px;background:#fff;border:1.5px solid #d4ebe5;border-radius:10px;font-size:12px;font-weight:600;color:#7aada6;font-family:'Raleway',sans-serif;cursor:pointer;text-align:center;transition:all .2s;}
+.ptab.active{background:linear-gradient(135deg,#00577d,#47a196);border-color:transparent;color:#fff;box-shadow:0 3px 10px rgba(0,87,125,.28);}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px 0;}
+.kpi{background:#fff;border:1.5px solid #d4ebe5;border-radius:14px;padding:14px 8px;text-align:center;}
+.kpi-n{font-size:22px;font-weight:700;color:#007d6e;font-family:'DM Mono',monospace;line-height:1;}
+.kpi-l{font-size:8.5px;font-weight:600;color:#aacdc8;text-transform:uppercase;letter-spacing:.07em;margin-top:4px;line-height:1.3;}
+.asec{background:#fff;border-radius:14px;margin:11px 16px 0;padding:15px;box-shadow:0 2px 8px rgba(0,125,110,.05);}
+.asec-title{font-size:10px;font-weight:700;color:#47a196;text-transform:uppercase;letter-spacing:.12em;margin-bottom:13px;}
+.bar-row{display:flex;align-items:center;gap:9px;margin-bottom:7px;}
+.bar-lbl{font-size:10.5px;font-weight:500;color:#072422;width:100px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bar-track{flex:1;height:20px;background:#f0faf7;border-radius:6px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#00577d,#47a196);display:flex;align-items:center;justify-content:flex-end;padding-right:6px;min-width:20px;transition:width .5s;}
+.bar-fill-v{font-size:10px;font-weight:700;color:#fff;font-family:'DM Mono',monospace;}
+.split-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px;}
+.split-card{background:#f5fff9;border:1.5px solid #d4ebe5;border-radius:12px;padding:13px 10px;text-align:center;}
+.split-name{font-size:11px;font-weight:700;color:#072422;margin-bottom:6px;}
+.split-num{font-size:26px;font-weight:700;color:#007d6e;font-family:'DM Mono',monospace;}
+.split-lbl{font-size:9px;color:#aacdc8;text-transform:uppercase;letter-spacing:.07em;margin-top:2px;}
+.tbar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.tbar-name{font-size:11px;font-weight:600;color:#072422;width:56px;flex-shrink:0;}
+.tbar-track{flex:1;height:16px;background:#f0faf7;border-radius:20px;overflow:hidden;}
+.tbar-fill-p{height:100%;border-radius:20px;background:linear-gradient(90deg,#007d6e,#61c2a2);transition:width .5s;}
+.tbar-fill-a{height:100%;border-radius:20px;background:linear-gradient(90deg,#00577d,#47a196);transition:width .5s;}
+.tbar-num{font-size:10px;font-weight:700;color:#007d6e;font-family:'DM Mono',monospace;width:22px;text-align:right;flex-shrink:0;}
+.top-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #eaf5f2;}
+.top-row:last-child{border-bottom:none;}
+.top-rank{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+.r1{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#fff;}
+.r2{background:#e2e8f0;color:#64748b;}
+.r3{background:#fed7aa;color:#9a3412;}
+.rx{background:#f0faf7;color:#007d6e;font-size:9px;}
+.top-info{flex:1;}
+.top-id{font-size:12px;font-weight:700;color:#007d6e;}
+.top-meta{font-size:9px;color:#aacdc8;margin-top:1px;}
+.top-bar{flex:1;height:12px;background:#f0faf7;border-radius:20px;overflow:hidden;margin:0 7px;}
+.top-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#00577d,#47a196);transition:width .5s;}
+.top-num{font-size:12px;font-weight:700;color:#007d6e;font-family:'DM Mono',monospace;width:24px;text-align:right;flex-shrink:0;}
+canvas{display:block;width:100%;}
+.empty-state{display:flex;flex-direction:column;align-items:center;gap:12px;padding:36px 16px;text-align:center;}
+.empty-ico{font-size:38px;}
+.empty-txt{font-size:13px;color:#aacdc8;line-height:1.6;}
+
+/* ─── HISTORIQUE ─── */
+.hist-item{background:#fff;border:1.5px solid #d4ebe5;border-radius:13px;padding:13px 15px;margin-bottom:9px;box-shadow:0 2px 7px rgba(0,125,110,.04);}
+.hist-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px;}
+.hist-id{font-size:13px;font-weight:700;color:#007d6e;}
+.hist-date{font-size:9px;color:#aacdc8;font-family:'DM Mono',monospace;}
+.hist-meta{font-size:10px;color:#7aada6;margin-bottom:7px;}
+.hist-photos{display:flex;gap:7px;}
+.hist-photo{flex:1;aspect-ratio:3/2;object-fit:cover;border-radius:8px;border:1px solid #d4ebe5;}
+.hist-no-photo{flex:1;aspect-ratio:3/2;background:#f5fff9;border-radius:8px;border:1px dashed #c0dbd6;display:flex;align-items:center;justify-content:center;font-size:15px;color:#c0dbd6;}
+.hist-comment{font-size:11px;color:#7aada6;margin-top:8px;padding-top:8px;border-top:1px solid #eaf5f2;font-style:italic;}
+
+/* ─── RAPPORT ─── */
+.rp-cover{background:linear-gradient(135deg,#00577d,#47a196);padding:28px 20px 22px;color:#fff;}
+.rp-logo{font-size:18px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;}
+.rp-logo-sub{font-size:8px;letter-spacing:.12em;opacity:.6;margin-bottom:20px;}
+.rp-title{font-size:24px;font-weight:300;line-height:1.2;}
+.rp-title b{font-weight:700;}
+.rp-meta{font-size:11px;opacity:.65;margin-top:6px;}
+.rp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:16px;}
+.rp-stat{background:#fff;border:1px solid #d4ebe5;border-radius:12px;padding:14px 8px;text-align:center;}
+.rp-stat-n{font-size:24px;font-weight:700;color:#007d6e;}
+.rp-stat-l{font-size:8.5px;font-weight:600;color:#aacdc8;text-transform:uppercase;letter-spacing:.07em;margin-top:3px;}
+.rp-sec{font-size:10px;font-weight:700;color:#47a196;text-transform:uppercase;letter-spacing:.12em;padding:0 16px 9px;}
+.rp-table{margin:0 16px 16px;border-radius:12px;overflow:hidden;border:1px solid #d4ebe5;}
+.rp-table-hdr{background:#072422;display:grid;grid-template-columns:0.9fr 1.6fr 0.5fr 0.5fr 0.6fr;}
+.rp-table-hdr span{padding:9px 7px;font-size:8.5px;font-weight:700;color:#61c2a2;text-transform:uppercase;letter-spacing:.06em;}
+.rp-table-row{display:grid;grid-template-columns:0.9fr 1.6fr 0.5fr 0.5fr 0.6fr;border-top:1px solid #eaf5f2;}
+.rp-table-row:nth-child(even){background:#f5fff9;}
+.rp-table-row span{padding:9px 7px;font-size:10.5px;color:#072422;display:flex;align-items:center;}
+.rp-frigo{margin:0 16px 14px;background:#fff;border:1.5px solid #d4ebe5;border-radius:13px;overflow:hidden;}
+.rp-frigo-hdr{background:linear-gradient(135deg,#00577d,#47a196);padding:12px 15px;display:flex;justify-content:space-between;align-items:center;}
+.rp-frigo-id{font-size:13px;font-weight:700;color:#fff;}
+.rp-frigo-date{font-size:9px;color:rgba(255,255,255,.55);}
+.rp-photos{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px;}
+.rp-photo-lbl{font-size:8.5px;font-weight:700;color:#aacdc8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;}
+.rp-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid #d4ebe5;}
+.rp-photo-empty{width:100%;aspect-ratio:4/3;background:#f5fff9;border-radius:8px;border:1px dashed #c0dbd6;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.rp-comment{margin:0 12px 12px;background:#e8f7f3;border:1px solid #b0ddd5;border-radius:10px;padding:11px 13px;}
+.rp-comment-lbl{font-size:8.5px;font-weight:700;color:#007d6e;text-transform:uppercase;letter-spacing:.09em;margin-bottom:5px;}
+.rp-comment-txt{font-size:12px;color:#47a196;line-height:1.6;font-style:italic;}
+.rp-inv{margin:0 12px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:11px 13px;}
+.rp-inv-lbl{font-size:8.5px;font-weight:700;color:#b45309;text-transform:uppercase;letter-spacing:.09em;margin-bottom:7px;}
+.rp-inv-tags{display:flex;flex-wrap:wrap;gap:5px;}
+.rp-inv-tag{background:#fef3c7;border:1px solid #fde68a;border-radius:20px;padding:3px 10px;font-size:10.5px;color:#92400e;font-weight:600;}
+.rp-no-data{padding:0 12px 12px;font-size:11px;color:#aacdc8;font-style:italic;}
+.rp-print-btn{position:sticky;bottom:0;padding:11px 16px 24px;background:linear-gradient(0deg,#f5fff9 55%,transparent);}
+
+@media print{
+  .no-print{display:none!important;}
+  body{background:#fff;}
+  #app{position:static;max-width:100%;overflow:visible;}
+  .rp-cover{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .rp-frigo-hdr{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .rp-table-hdr{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .rp-frigo{break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ SIDEBAR ══════════════════════════════════════════════ -->
+<div class="sb-overlay" id="sb-ov" onclick="closeSB()"></div>
+<div class="sb" id="sb">
+  <div class="sb-hdr">
+    <button class="sb-close" onclick="closeSB()">✕</button>
+    <div class="sb-logo-row">
+      
+      <div><div class="sb-name">RÉAPPRO'</div><div class="sb-sub">by Welleat · Repas en Entreprise</div></div>
+    </div>
+    <div class="sb-date" id="sb-date">📅 —</div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-sec">Navigation</div>
+    <button class="sb-item active" id="sb-nav-home" onclick="sbNav('home')">
+      <div class="sb-ico" style="background:#e8f7f3;">📅</div>
+      <div class="sb-info"><div class="sb-lbl">Tournée du jour</div><div class="sb-desc">Réapprovisionnement frigos</div></div>
+    </button>
+    <button class="sb-item" id="sb-nav-analytics" onclick="sbNav('analytics')">
+      <div class="sb-ico" style="background:#e0f2fe;">📊</div>
+      <div class="sb-info"><div class="sb-lbl">Analytics</div><div class="sb-desc">Invendus & statistiques</div></div>
+    </button>
+    <button class="sb-item" id="sb-nav-history" onclick="sbNav('history')">
+      <div class="sb-ico" style="background:#f0fdf4;">📋</div>
+      <div class="sb-info"><div class="sb-lbl">Historique</div><div class="sb-desc">Tous les rapports</div></div>
+      <div class="sb-badge" id="sb-hist-ct">0</div>
+    </button>
+    <div class="sb-div"></div>
+    <div class="sb-sec">Tournées directes</div>
+    <button class="sb-item" onclick="sbNav('pierre')">
+      <div class="sb-ico" style="background:#dcfce7;">🚚</div>
+      <div class="sb-info"><div class="sb-lbl">Pierre</div><div class="sb-desc">12 frigos</div></div>
+      <div class="sb-badge" id="sb-pierre-ct" style="background:#61c2a2;">0</div>
+    </button>
+    <button class="sb-item" onclick="sbNav('anthony')">
+      <div class="sb-ico" style="background:#dbeafe;">🚚</div>
+      <div class="sb-info"><div class="sb-lbl">Anthony</div><div class="sb-desc">12 frigos</div></div>
+      <div class="sb-badge" id="sb-anthony-ct" style="background:#47a196;">0</div>
+    </button>
+    <div class="sb-div"></div>
+    <div class="sb-sec">Rapport</div>
+    <button class="sb-item" onclick="sbNav('rapport')">
+      <div class="sb-ico" style="background:#fef9c3;">📄</div>
+      <div class="sb-info"><div class="sb-lbl">Rapport du jour</div><div class="sb-desc">Imprimer / PDF</div></div>
+    </button>
+  </div>
+  <div class="sb-footer"><div class="sb-ver">RÉAPPRO' by Welleat © 2025</div></div>
+</div>
+
+<!-- ══ SCREEN: TOURNEES ══════════════════════════════════════ -->
+<div class="screen active" id="s-tour">
+  <div class="hdr no-print"><div class="hdr-inner">
+    <div class="hdr-logo" onclick="openSB()">
+      
+      <div><div class="hdr-logo-text">Réappro'</div><div class="hdr-logo-sub" id="tour-date-sub"></div></div>
+    </div>
+    <div class="hdr-right"></div>
+  </div></div>
+  <div class="scroll" style="padding-top:14px;">
+    <div class="sec-hdr">Choisissez votre tournée</div>
+    <div id="tour-list"></div>
+  </div>
+  <div class="bnav no-print">
+    <button class="bnav-btn active" onclick="setTab('home')"><span class="bnav-ico">📅</span><span class="bnav-lbl">Tournée</span></button>
+    <button class="bnav-btn" onclick="setTab('analytics')"><span class="bnav-ico">📊</span><span class="bnav-lbl">Analytics</span></button>
+    <button class="bnav-btn" onclick="setTab('history')"><span class="bnav-ico">📋</span><span class="bnav-lbl">Historique</span></button>
+  </div>
+</div>
+
+<!-- ══ SCREEN: FRIGOS ════════════════════════════════════════ -->
+<div class="screen" id="s-frigos">
+  <div class="hdr no-print">
+    <div class="hdr-inner">
+      <div class="hdr-logo" onclick="openSB()">
+        
+        <div><div class="hdr-logo-text" id="frigo-hdr-name"></div><div class="hdr-logo-sub" id="frigo-hdr-sub"></div></div>
+      </div>
+      <div class="hdr-right"><button class="hdr-btn" onclick="show('tour')">← Tournées</button></div>
+    </div>
+    <div class="hdr-progress"><div class="hdr-prog-row"><div class="hdr-prog-lbl">Avancement</div><div class="hdr-prog-val" id="frigo-prog-val"></div></div><div class="hdr-prog-bar"><div class="hdr-prog-fill" id="frigo-prog-fill" style="width:0%"></div></div></div>
+  </div>
+  <div class="scroll" id="frigo-list" style="padding-top:14px;"></div>
+  <div class="no-print" style="position:sticky;bottom:0;padding:10px 16px 16px;background:linear-gradient(0deg,#f5fff9 60%,transparent);z-index:10;">
+    <div id="frigo-rapport-banner" style="display:none;background:#fff;border:1.5px solid #b0ddd5;border-radius:13px;padding:12px 15px;display:none;align-items:center;gap:11px;margin-bottom:10px;box-shadow:0 4px 14px rgba(0,125,110,.1);">
+      <div style="width:36px;height:36px;background:linear-gradient(135deg,#00577d,#47a196);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">📄</div>
+      <div><div style="font-size:13px;font-weight:600;color:#072422;" id="frigo-banner-title"></div><div style="font-size:10px;color:#7aada6;margin-top:1px;">Exportez le rapport PDF</div></div>
+    </div>
+    <button class="btn btn-primary" id="frigo-rapport-btn" onclick="goRapport()" disabled style="width:100%;">📋 Voir le rapport de tournée</button>
+  </div>
+  <div class="bnav no-print">
+    <button class="bnav-btn active" onclick="setTab('home')"><span class="bnav-ico">📅</span><span class="bnav-lbl">Tournée</span></button>
+    <button class="bnav-btn" onclick="setTab('analytics')"><span class="bnav-ico">📊</span><span class="bnav-lbl">Analytics</span></button>
+    <button class="bnav-btn" onclick="setTab('history')"><span class="bnav-ico">📋</span><span class="bnav-lbl">Historique</span></button>
+  </div>
+</div>
+
+<!-- ══ SCREEN: AVANT ══════════════════════════════════════════ -->
+<div class="screen" id="s-avant">
+  <div class="hdr no-print"><div class="hdr-inner">
+    <div><div style="display:inline-flex;align-items:center;gap:6px;background:#e8f7f3;border:1px solid #b0ddd5;border-radius:20px;padding:4px 12px;font-size:10px;font-weight:700;color:#007d6e;text-transform:uppercase;"><span style="width:6px;height:6px;background:#47a196;border-radius:50%;animation:p 2s infinite;"></span><span id="avant-id"></span></div></div>
+    <button class="hdr-btn" onclick="show('frigos')">← Frigos</button>
+  </div>
+  <div class="hdr-substeps"><div class="hdr-sub"><div class="hdr-sub-bar active"></div><div class="hdr-sub-lbl active">Avant</div></div><div class="hdr-sub"><div class="hdr-sub-bar"></div><div class="hdr-sub-lbl">Après</div></div><div class="hdr-sub"><div class="hdr-sub-bar"></div><div class="hdr-sub-lbl">Commentaire</div></div><div class="hdr-sub"><div class="hdr-sub-bar"></div><div class="hdr-sub-lbl">Invendus</div></div></div>
+  </div>
+  <div class="content">
+    <div><div class="chip">Étape 1 / 4</div><div class="page-title">État initial<br/><b>du frigo</b></div><div class="page-sub">Photographiez le stock avant toute intervention.</div></div>
+    <div><div class="field-lbl">Photo avant réapprovisionnement</div>
+      <div class="cam-zone" id="cz-avant" onclick="document.getElementById('inp-avant').click()">
+        <div class="cam-ph"><div class="cam-ico">📷</div><div class="cam-lbl">Prendre une photo</div><div class="cam-sub">Ouvrir l'appareil photo</div></div>
+      </div>
+      <input type="file" id="inp-avant" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(this,'avant')"/>
+    </div>
+    <div class="btn-row"><button class="btn btn-back" onclick="show('frigos')">←</button><button class="btn btn-primary" id="btn-avant" onclick="show('apres')" disabled>Continuer →</button></div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: APRES ══════════════════════════════════════════ -->
+<div class="screen" id="s-apres">
+  <div class="hdr no-print"><div class="hdr-inner">
+    <div><div style="display:inline-flex;align-items:center;gap:6px;background:#e8f7f3;border:1px solid #b0ddd5;border-radius:20px;padding:4px 12px;font-size:10px;font-weight:700;color:#007d6e;text-transform:uppercase;"><span style="width:6px;height:6px;background:#47a196;border-radius:50%;animation:p 2s infinite;"></span><span id="apres-id"></span></div></div>
+    <button class="hdr-btn" onclick="show('avant')">← Retour</button>
+  </div>
+  <div class="hdr-substeps"><div class="hdr-sub"><div class="hdr-sub-bar done"></div><div class="hdr-sub-lbl done">Avant</div></div><div class="hdr-sub"><div class="hdr-sub-bar active"></div><div class="hdr-sub-lbl active">Après</div></div><div class="hdr-sub"><div class="hdr-sub-bar"></div><div class="hdr-sub-lbl">Commentaire</div></div><div class="hdr-sub"><div class="hdr-sub-bar"></div><div class="hdr-sub-lbl">Invendus</div></div></div>
+  </div>
+  <div class="content">
+    <div><div class="chip">Étape 2 / 4</div><div class="page-title">Frigo<br/><b>réapprovisionné</b></div><div class="page-sub">Facing terminé ? Photographiez le frigo plein.</div></div>
+    <div><div class="field-lbl">Photo après facing</div>
+      <div class="cam-zone" id="cz-apres" onclick="document.getElementById('inp-apres').click()">
+        <div class="cam-ph"><div class="cam-ico">✅</div><div class="cam-lbl">Photo après facing</div><div class="cam-sub">Ouvrir l'appareil photo</div></div>
+      </div>
+      <input type="file" id="inp-apres" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(this,'apres')"/>
+    </div>
+    <div class="btn-row"><button class="btn btn-back" onclick="show('avant')">←</button><button class="btn btn-primary" id="btn-apres" onclick="show('comment')" disabled>Continuer →</button></div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: COMMENTAIRE ════════════════════════════════════ -->
+<div class="screen" id="s-comment">
+  <div class="hdr no-print"><div class="hdr-inner">
+    <div><div style="display:inline-flex;align-items:center;gap:6px;background:#e8f7f3;border:1px solid #b0ddd5;border-radius:20px;padding:4px 12px;font-size:10px;font-weight:700;color:#007d6e;text-transform:uppercase;"><span style="width:6px;height:6px;background:#47a196;border-radius:50%;animation:p 2s infinite;"></span><span id="comment-id"></span></div></div>
+    <button class="hdr-btn" onclick="show('apres')">← Retour</button>
+  </div>
+  <div class="hdr-substeps"><div class="hdr-sub"><div class="hdr-sub-bar done"></div><div class="hdr-sub-lbl done">Avant</div></div><div class="hdr-sub"><div class="hdr-sub-bar done"></div><div class="hdr-sub-lbl done">Après</div></div><div class="hdr-sub"><div class="hdr-sub-bar active"></div><div class="hdr-sub-lbl active">Commentaire</div></div><div class="hdr-sub"><div class="hdr-sub-bar"></div><div class="hdr-sub-lbl">Invendus</div></div></div>
+  </div>
+  <div class="content">
+    <div><div class="chip">Étape 3 / 4</div><div class="page-title">Commentaire<br/><b>prochaine livraison</b></div><div class="page-sub">Produits manquants ou besoins spécifiques.</div></div>
+    <div><div class="field-lbl">Commentaire (optionnel)</div><textarea class="field-ta" id="ta-comment" maxlength="500" placeholder="ex: Manque jus orange 1L ×6, DLC courte smoothies..." oninput="document.getElementById('cc').textContent=this.value.length+'/500'"></textarea><div class="char-ct" id="cc">0/500</div></div>
+    <div class="recap" id="comment-recap"></div>
+    <div class="btn-row"><button class="btn btn-back" onclick="show('apres')">←</button><button class="btn btn-primary" onclick="show('invendus')">Continuer →</button></div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: INVENDUS ═══════════════════════════════════════ -->
+<div class="screen" id="s-invendus">
+  <div class="hdr no-print"><div class="hdr-inner">
+    <div><div style="display:inline-flex;align-items:center;gap:6px;background:#e8f7f3;border:1px solid #b0ddd5;border-radius:20px;padding:4px 12px;font-size:10px;font-weight:700;color:#007d6e;text-transform:uppercase;"><span style="width:6px;height:6px;background:#47a196;border-radius:50%;animation:p 2s infinite;"></span><span id="inv-id"></span></div></div>
+    <button class="hdr-btn" onclick="show('comment')">← Retour</button>
+  </div>
+  <div class="hdr-substeps"><div class="hdr-sub"><div class="hdr-sub-bar done"></div><div class="hdr-sub-lbl done">Avant</div></div><div class="hdr-sub"><div class="hdr-sub-bar done"></div><div class="hdr-sub-lbl done">Après</div></div><div class="hdr-sub"><div class="hdr-sub-bar done"></div><div class="hdr-sub-lbl done">Commentaire</div></div><div class="hdr-sub"><div class="hdr-sub-bar active"></div><div class="hdr-sub-lbl active">Invendus</div></div></div>
+  </div>
+  <div class="content">
+    <div><div class="chip">Étape 4 / 4</div><div class="page-title">Invendus<br/><b>récupérés</b></div><div class="page-sub">Saisissez les quantités par catégorie.</div></div>
+    <div id="inv-form"></div>
+    <div class="btn-row"><button class="btn btn-back" onclick="show('comment')">←</button><button class="btn btn-primary" onclick="valider()">Valider ✓</button></div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: SUCCÈS ════════════════════════════════════════ -->
+<div class="screen" id="s-success">
+  <div class="hdr no-print"><div class="hdr-inner">
+    <div class="hdr-logo" onclick="openSB()"><div><div class="hdr-logo-text" style="font-size:13px;letter-spacing:0.12em;">RÉAPPRO'</div><div class="hdr-logo-sub">Rapport validé</div></div></div>
+    <button class="hdr-btn" onclick="show('frigos')">← Frigos</button>
+  </div></div>
+  <div class="content" style="align-items:center;text-align:center;">
+    <div style="width:100%;">
+      <div class="success-ico">✅</div>
+      <div style="font-size:22px;font-weight:300;margin-bottom:4px;">Rapport <b>validé !</b></div>
+      <div style="font-size:12px;color:#7aada6;" id="success-info"></div>
+    </div>
+    <div class="recap" id="success-card" style="width:100%;text-align:left;"></div>
+    <button class="btn btn-primary" onclick="show('frigos')" style="width:100%;">← Retour aux frigos</button>
+  </div>
+</div>
+
+<!-- ══ SCREEN: RAPPORT ═══════════════════════════════════════ -->
+<div class="screen" id="s-rapport">
+  <div class="hdr no-print"><div class="hdr-inner">
+    <div class="hdr-logo" onclick="openSB()"><div><div class="hdr-logo-text" style="font-size:13px;letter-spacing:0.12em;">RÉAPPRO'</div><div class="hdr-logo-sub">Rapport de tournée</div></div></div>
+    <button class="hdr-btn" onclick="show('frigos')">← Retour</button>
+  </div></div>
+  <div style="flex:1;overflow-y:auto;padding-bottom:80px;" id="rapport-body"></div>
+  <div class="rp-print-btn no-print"><button class="btn btn-primary" onclick="window.print()" style="width:100%;">🖨️ Imprimer / Enregistrer en PDF</button></div>
+</div>
+
+<!-- ══ SCREEN: ANALYTICS ════════════════════════════════════ -->
+<div class="screen" id="s-analytics">
+  <div class="hdr no-print"><div class="hdr-inner">
+    <div class="hdr-logo" onclick="openSB()"><div><div class="hdr-logo-text" style="font-size:13px;letter-spacing:0.12em;">RÉAPPRO'</div><div class="hdr-logo-sub" id="anal-period-lbl">—</div></div></div>
+    <div class="hdr-right"></div>
+  </div></div>
+  <div class="anal-wrap">
+    <div class="period-tabs">
+      <button class="ptab active" id="ptab-week" onclick="setPeriod('week')">Semaine</button>
+      <button class="ptab" id="ptab-month" onclick="setPeriod('month')">Mois</button>
+      <button class="ptab" id="ptab-year" onclick="setPeriod('year')">Année</button>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-n" id="kpi-total">—</div><div class="kpi-l">Invendus</div></div>
+      <div class="kpi"><div class="kpi-n" id="kpi-visits">—</div><div class="kpi-l">Visites</div></div>
+      <div class="kpi"><div class="kpi-n" id="kpi-avg">—</div><div class="kpi-l">Moy/frigo</div></div>
+    </div>
+    <div id="anal-content"></div>
+  </div>
+  <div class="bnav no-print">
+    <button class="bnav-btn" onclick="setTab('home')"><span class="bnav-ico">📅</span><span class="bnav-lbl">Tournée</span></button>
+    <button class="bnav-btn active" onclick="setTab('analytics')"><span class="bnav-ico">📊</span><span class="bnav-lbl">Analytics</span></button>
+    <button class="bnav-btn" onclick="setTab('history')"><span class="bnav-ico">📋</span><span class="bnav-lbl">Historique</span></button>
+  </div>
+</div>
+
+<!-- ══ SCREEN: HISTORIQUE ════════════════════════════════════ -->
+<div class="screen" id="s-history">
+  <div class="hdr no-print"><div class="hdr-inner">
+    <div class="hdr-logo" onclick="openSB()"><div><div class="hdr-logo-text" style="font-size:13px;letter-spacing:0.12em;">RÉAPPRO'</div><div class="hdr-logo-sub" id="hist-sub-lbl">0 rapport</div></div></div>
+  </div></div>
+  <div class="scroll"><div id="hist-list"></div></div>
+  <div class="bnav no-print">
+    <button class="bnav-btn" onclick="setTab('home')"><span class="bnav-ico">📅</span><span class="bnav-lbl">Tournée</span></button>
+    <button class="bnav-btn" onclick="setTab('analytics')"><span class="bnav-ico">📊</span><span class="bnav-lbl">Analytics</span></button>
+    <button class="bnav-btn active" onclick="setTab('history')"><span class="bnav-ico">📋</span><span class="bnav-lbl">Historique</span></button>
+  </div>
+</div>
+
+</div><!-- #app -->
+<style>@keyframes p{0%,100%{opacity:1}50%{opacity:.3}}</style>
+
+<!-- FIREBASE -->
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {getDatabase,ref,push,onValue} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const cfg={apiKey:"AIzaSyC8ksoL93gq-XBx8y5ViHA-mmZ6mjWnQVw",authDomain:"welleat-reappro.firebaseapp.com",databaseURL:"https://welleat-reappro-default-rtdb.europe-west1.firebasedatabase.app",projectId:"welleat-reappro",storageBucket:"welleat-reappro.firebasestorage.app",messagingSenderId:"2536273187",appId:"1:2536273187:web:5b5dc4d21752d531518896"};
+const app=initializeApp(cfg);
+const db=getDatabase(app);
+window._fbPush=(data)=>push(ref(db,"rapports"),data);
+onValue(ref(db,"rapports"),(snap)=>{
+  const d=snap.val();
+  window.rapports=d?Object.entries(d).map(([k,v])=>({...v,_key:k})).sort((a,b)=>new Date(b.ts||0)-new Date(a.ts||0)):[];
+  if(typeof afterFBLoad==="function") afterFBLoad();
+});
+</script>
+
+<script>
+// ══ DATA ══════════════════════════════════════════════════════
+const TOURNEES=[
+  {id:1,name:"Tournée de Pierre",chauffeur:"Pierre",grad:"linear-gradient(135deg,#007d6e,#61c2a2)",
+   frigos:["IMASONIC","MATY","INNOTECH","BREITLING","SOPHYSA","EXAIL","KUBA","HMMC","DELPHINGEN","ENE MTB","FORVIA","SILVANT"]},
+  {id:2,name:"Tournée d'Anthony",chauffeur:"Anthony",grad:"linear-gradient(135deg,#00577d,#47a196)",
+   frigos:["PIG CHAI","PIG GAM","ENE BSC","BPBFC","CRE DI","SAFRAN","TENTE","ENE DIJ","CPAM","CUCB","DASSAUT","CEBFC"]}
+];
+const CATS=[
+  {id:"plat_jour",lbl:"Plat du jour",ico:"🍽️",subs:[{id:"pdj_viande",lbl:"Viande"},{id:"pdj_volaille",lbl:"Volaille"},{id:"pdj_poisson",lbl:"Poisson"},{id:"pdj_veg",lbl:"Végétarien"}]},
+  {id:"boisson",lbl:"Boisson",ico:"🥤"},{id:"spe_asia",lbl:"Spé. Asiatique",ico:"🍜"},
+  {id:"salade",lbl:"Salade",ico:"🥗"},{id:"spe_ital",lbl:"Spé. Italienne",ico:"🍝"},
+  {id:"wrap",lbl:"Wrap",ico:"🌯"},{id:"sandwich",lbl:"Sandwich",ico:"🥪"},
+  {id:"yaourt",lbl:"Yaourt",ico:"🫙"},{id:"snacking",lbl:"Snacking",ico:"🍿"},
+  {id:"smoothie",lbl:"Smoothie",ico:"🍹"},{id:"dessert_boc",lbl:"Dessert bocal",ico:"🍮"},
+  {id:"menu",lbl:"MENU",ico:"🍱"},{id:"jus",lbl:"Jus de fruits",ico:"🧃"},
+  {id:"dessert_j",lbl:"Dessert du jour",ico:"🍰"},{id:"plat_boc",lbl:"Plat en bocal",ico:"🫙"},
+  {id:"viennoise",lbl:"Viennoiserie",ico:"🥐"},{id:"encas",lbl:"Encas",ico:"🫓"},
+  {id:"entree",lbl:"Entrée",ico:"🥙"},{id:"soupe",lbl:"Soupe",ico:"🍲"},
+  {id:"pasta",lbl:"Pasta-Box",ico:"🍝"},{id:"fromage",lbl:"Fromage",ico:"🧀"},
+  {id:"cuisine_mde",lbl:"Cuisine du monde",ico:"🌍"},{id:"burger",lbl:"Burger",ico:"🍔"}
+];
+
+// ══ STATE ══════════════════════════════════════════════════════
+window.rapports=[];
+let curTournee=null,curFrigo=null,photoAvant=null,photoApres=null,inv={};
+let calY,calM,selDate;
+let curPeriod="week";
+
+// Fallback local
+try{window.rapports=JSON.parse(localStorage.getItem("we_r")||"[]");}catch(e){}
+
+function afterFBLoad(){
+  try{localStorage.setItem("we_r",JSON.stringify(window.rapports));}catch(e){}
+  const cur=document.querySelector(".screen.active");
+  if(!cur) return;
+  const id=cur.id;
+  if(id==="s-frigos") renderFrigos();
+  else if(id==="s-tour") renderTournees();
+  else if(id==="s-analytics") renderAnalytics();
+  else if(id==="s-history") renderHistory();
+}
+
+// ══ NAVIGATION ═════════════════════════════════════════════════
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("s-"+id).classList.add("active");
+  window.scrollTo(0,0);
+}
+function setTab(t){
+  document.querySelectorAll(".bnav-btn").forEach(b=>b.classList.remove("active"));
+  if(t==="home"){goTournees();document.querySelectorAll(".bnav-btn")[0].classList.add("active");}
+  else if(t==="analytics"){renderAnalytics();show("analytics");document.querySelectorAll(".bnav-btn")[1].classList.add("active");}
+  else if(t==="history"){renderHistory();show("history");document.querySelectorAll(".bnav-btn")[2].classList.add("active");}
+}
+
+// ══ SIDEBAR ═════════════════════════════════════════════════
+function openSB(){
+  const d=selDate||new Date();
+  document.getElementById("sb-date").textContent="📅 "+d.toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"short"});
+  document.getElementById("sb-hist-ct").textContent=rapports.length;
+  document.getElementById("sb-pierre-ct").textContent=rapports.filter(r=>r.tourneeId===1).length;
+  document.getElementById("sb-anthony-ct").textContent=rapports.filter(r=>r.tourneeId===2).length;
+  document.getElementById("sb-ov").classList.add("open");
+  document.getElementById("sb").classList.add("open");
+}
+function closeSB(){
+  document.getElementById("sb-ov").classList.remove("open");
+  document.getElementById("sb").classList.remove("open");
+}
+function sbNav(t){
+  closeSB();
+  setTimeout(()=>{
+    document.querySelectorAll(".sb-item").forEach(i=>i.classList.remove("active"));
+    if(t==="home"){document.getElementById("sb-nav-home").classList.add("active");initApp();}
+    else if(t==="analytics"){document.getElementById("sb-nav-analytics").classList.add("active");renderAnalytics();show("analytics");}
+    else if(t==="history"){document.getElementById("sb-nav-history").classList.add("active");renderHistory();show("history");}
+    else if(t==="pierre"){curTournee=TOURNEES[0];renderFrigos();show("frigos");}
+    else if(t==="anthony"){curTournee=TOURNEES[1];renderFrigos();show("frigos");}
+    else if(t==="rapport"){const r=rapports.find(r=>r.dateISO===isoDate(selDate||new Date()));if(r){curTournee=TOURNEES.find(t=>t.id===r.tourneeId)||TOURNEES[0];buildRapport();show("rapport");}else alert("Aucun rapport pour aujourd'hui.");}
+  },200);
+}
+
+// ══ TOURNÉES ════════════════════════════════════════════════
+function goTournees(){
+  selDate = new Date();
+  const day = selDate.toLocaleDateString("fr-FR",{weekday:"long"});
+  const date = selDate.toLocaleDateString("fr-FR",{day:"2-digit",month:"long",year:"numeric"});
+  const el1 = document.getElementById("hdr-day");
+  const el2 = document.getElementById("hdr-date");
+  if(el1) el1.textContent = day.charAt(0).toUpperCase()+day.slice(1);
+  if(el2) el2.textContent = date;
+  document.getElementById("tour-date-sub").textContent = day;
+  renderTournees(); show("tour");
+}
+function renderTournees(){
+  document.getElementById("tour-list").innerHTML=TOURNEES.map(t=>{
+    const done=rapports.filter(r=>r.tourneeId===t.id).length;
+    const tag=done>0?`<span class="card-tag">✓ ${done}/${t.frigos.length} traité${done>1?"s":""}</span>`:"";
+    return `<div class="card"><div class="card-row" onclick="selectTournee(${t.id})">
+      <div class="card-ico" style="background:${t.grad};font-size:18px;color:#fff;">T${t.id}</div>
+      <div class="card-body"><div class="card-title">${t.name}</div><div class="card-sub">🚚 ${t.chauffeur} · ${t.frigos.length} frigos</div>${tag}</div>
+      <div class="card-arrow">›</div>
+    </div></div>`;
+  }).join("");
+}
+function selectTournee(id){curTournee=TOURNEES.find(t=>t.id===id);renderFrigos();show("frigos");}
+
+// ══ FRIGOS ══════════════════════════════════════════════════
+function renderFrigos(){
+  if(!curTournee) return;
+  document.getElementById("frigo-hdr-name").textContent=curTournee.chauffeur;
+  document.getElementById("frigo-hdr-sub").textContent=curTournee.name;
+  const doneIds=rapports.filter(r=>r.tourneeId===curTournee.id).map(r=>r.frigoId);
+  const done=doneIds.length,total=curTournee.frigos.length;
+  const pct=Math.round(done/total*100);
+  document.getElementById("frigo-prog-val").textContent=`${done} / ${total} frigos`;
+  document.getElementById("frigo-prog-fill").style.width=pct+"%";
+  const banner=document.getElementById("frigo-rapport-banner");
+  const btn=document.getElementById("frigo-rapport-btn");
+  if(done>0){
+    banner.style.display="flex";
+    document.getElementById("frigo-banner-title").textContent=done===total?"Tournée complète !":done+" frigo"+(done>1?"s":"")+" traité"+(done>1?"s":"");
+    btn.disabled=false;
+  } else {banner.style.display="none";btn.disabled=true;}
+  document.getElementById("frigo-list").innerHTML="<div style='padding:14px 0 4px;font-size:10px;font-weight:700;color:#47a196;text-transform:uppercase;letter-spacing:.14em;'>Frigos à réapprovisionner</div>"+
+    curTournee.frigos.map(f=>{
+      const isDone=doneIds.includes(f);
+      return `<div class="frigo-card${isDone?" done":""}" onclick="${isDone?"":"selectFrigo('"+f+"')"}">
+        <div class="frigo-dot${isDone?" done":""}">${isDone?"✅":"🧊"}</div>
+        <div class="frigo-name">${f}</div>
+        <div class="frigo-badge ${isDone?"done":"pending"}">${isDone?"Traité":"En attente"}</div>
+      </div>`;
+    }).join("");
+}
+function selectFrigo(id){
+  curFrigo=id;photoAvant=null;photoApres=null;inv={};
+  CATS.forEach(c=>{if(c.subs)c.subs.forEach(s=>inv[s.id]=0);else inv[c.id]=0;});
+  document.getElementById("avant-id").textContent=id;
+  document.getElementById("apres-id").textContent=id;
+  document.getElementById("comment-id").textContent=id;
+  document.getElementById("inv-id").textContent=id;
+  document.getElementById("ta-comment").value="";
+  document.getElementById("cc").textContent="0/500";
+  resetCamZone("avant");resetCamZone("apres");
+  document.getElementById("btn-avant").disabled=true;
+  document.getElementById("btn-apres").disabled=true;
+  buildCommentRecap();
+  buildInvForm();
+  show("avant");
+}
+
+// ══ PHOTOS ══════════════════════════════════════════════════
+function handlePhoto(inp,which){
+  const file=inp.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    if(which==="avant"){photoAvant=e.target.result;renderCamZone("avant",photoAvant);document.getElementById("btn-avant").disabled=false;}
+    else{photoApres=e.target.result;renderCamZone("apres",photoApres);document.getElementById("btn-apres").disabled=false;}
+  };r.readAsDataURL(file);
+}
+function renderCamZone(w,src){
+  const z=document.getElementById("cz-"+w);
+  z.className="cam-zone has-photo";z.onclick=null;
+  z.innerHTML=`<img src="${src}"/><button class="cam-retake" onclick="retake('${w}')">↺ Reprendre</button>`;
+}
+function resetCamZone(w){
+  const z=document.getElementById("cz-"+w);
+  z.className="cam-zone";z.onclick=()=>document.getElementById("inp-"+w).click();
+  const ico=w==="avant"?"📷":"✅",lbl=w==="avant"?"Prendre une photo":"Photo après facing";
+  z.innerHTML=`<div class="cam-ph"><div class="cam-ico">${ico}</div><div class="cam-lbl">${lbl}</div><div class="cam-sub">Ouvrir l'appareil photo</div></div>`;
+  document.getElementById("inp-"+w).value="";
+}
+function retake(w){
+  if(w==="avant"){photoAvant=null;document.getElementById("btn-avant").disabled=true;}
+  else{photoApres=null;document.getElementById("btn-apres").disabled=true;}
+  resetCamZone(w);
+}
+
+// ══ COMMENTAIRE RECAP ═══════════════════════════════════════
+function buildCommentRecap(){
+  document.getElementById("comment-recap").innerHTML=`
+    <div class="recap-row"><div class="recap-k">Frigo</div><div class="recap-v" style="color:#007d6e;font-weight:700;">${curFrigo}</div></div>
+    <div class="recap-row"><div class="recap-k">Tournée</div><div class="recap-v">${curTournee.name}</div></div>
+    <div class="recap-row"><div class="recap-k">Photos</div><div class="recap-v" style="color:#0a7a50;">✓ Avant &nbsp;✓ Après</div></div>`;
+}
+
+// ══ INVENDUS FORM ═══════════════════════════════════════════
+function totalInv(){return Object.values(inv).reduce((a,b)=>a+b,0);}
+function buildInvForm(){
+  const platCat=CATS[0];
+  const platTotal=platCat.subs.reduce((s,c)=>s+(inv[c.id]||0),0);
+  let html=`<div class="inv-total-row"><div class="inv-total-lbl">Total récupéré</div><div class="inv-total-num" id="inv-total">0</div></div>`;
+  // Plat du jour pleine largeur
+  html+=`<div class="inv-plat"><div class="inv-plat-hdr" onclick="togglePlat()">
+    <div class="inv-plat-title">${platCat.ico} ${platCat.lbl}</div>
+    <div style="display:flex;align-items:center;gap:8px;"><div class="inv-plat-badge${platTotal>0?" has":""}" id="plat-badge">${platTotal>0?platTotal+" invendu"+(platTotal>1?"s":""):"Aucun"}</div><div class="inv-plat-arrow" id="plat-arrow">›</div></div>
+  </div><div class="inv-plat-body" id="plat-body">`;
+  platCat.subs.forEach(s=>{html+=`<div class="inv-sub-row"><div class="inv-sub-dot" id="dot-${s.id}"></div><div class="inv-sub-lbl">${s.lbl}</div><div class="inv-counter"><button class="inv-btn inv-minus" onclick="chg('${s.id}','plat',-1)">−</button><div class="inv-sub-qty" id="qty-${s.id}">0</div><button class="inv-btn inv-plus" onclick="chg('${s.id}','plat',1)">+</button></div></div>`;});
+  html+=`</div></div>`;
+  // Grille 2 colonnes
+  html+=`<div class="inv-grid" style="margin-top:10px;">`;
+  CATS.slice(1).forEach(c=>{
+    html+=`<div class="inv-simple" id="invcard-${c.id}"><div class="inv-simple-ico">${c.ico}</div><div class="inv-simple-lbl">${c.lbl}</div><div class="inv-counter"><button class="inv-btn inv-minus" onclick="chg('${c.id}',null,-1)">−</button><div class="inv-qty" id="qty-${c.id}">0</div><button class="inv-btn inv-plus" onclick="chg('${c.id}',null,1)">+</button></div></div>`;
+  });
+  html+=`</div>`;
+  document.getElementById("inv-form").innerHTML=html;
+}
+function togglePlat(){
+  document.getElementById("plat-body").classList.toggle("open");
+  document.getElementById("plat-arrow").classList.toggle("open");
+}
+function chg(id,grp,delta){
+  inv[id]=Math.max(0,(inv[id]||0)+delta);
+  const v=inv[id];
+  const qel=document.getElementById("qty-"+id);
+  if(qel){qel.textContent=v;qel.className=(grp?"inv-sub-qty":"inv-qty")+(v>0?" on":"");}
+  const dot=document.getElementById("dot-"+id);
+  if(dot) dot.className="inv-sub-dot"+(v>0?" on":"");
+  const card=document.getElementById("invcard-"+id);
+  if(card) card.className="inv-simple"+(v>0?" on":"");
+  // update plat badge
+  if(grp==="plat"){
+    const t=CATS[0].subs.reduce((s,c)=>s+(inv[c.id]||0),0);
+    const b=document.getElementById("plat-badge");
+    if(b){b.textContent=t>0?t+" invendu"+(t>1?"s":""):"Aucun";b.className="inv-plat-badge"+(t>0?" has":"");}
+  }
+  const tot=totalInv();
+  const tel=document.getElementById("inv-total");
+  if(tel) tel.textContent=tot;
+}
+
+// ══ VALIDER ════════════════════════════════════════════════
+function valider(){
+  const comment=document.getElementById("ta-comment").value;
+  const rapport={tourneeId:curTournee.id,tourneeName:curTournee.name,frigoId:curFrigo,
+    photoAvant,photoApres,commentaire:comment,invendus:{...inv},
+    dateISO:isoDate(selDate||new Date()),date:getNow(),ts:Date.now()};
+  rapports.unshift(rapport);
+  try{localStorage.setItem("we_r",JSON.stringify(rapports));}catch(e){}
+  if(window._fbPush) try{window._fbPush(rapport);}catch(e){}
+  // Success
+  document.getElementById("success-info").textContent=curFrigo+" · "+rapport.date;
+  const totI=Object.values(inv).reduce((a,b)=>a+b,0);
+  document.getElementById("success-card").innerHTML=`
+    <div class="recap-row"><div class="recap-k">Frigo</div><div class="recap-v" style="color:#007d6e;font-weight:700;font-size:15px;">${curFrigo}</div></div>
+    <div class="recap-row"><div class="recap-k">Tournée</div><div class="recap-v">${curTournee.name}</div></div>
+    <div class="photo-grid"><div><div class="photo-lbl">Avant</div>${photoAvant?`<img class="photo-img" src="${photoAvant}"/>`:'<div class="photo-empty">📷</div>'}</div><div><div class="photo-lbl">Après</div>${photoApres?`<img class="photo-img" src="${photoApres}"/>`:'<div class="photo-empty">📷</div>'}</div></div>
+    ${comment?`<div class="recap-row"><div class="recap-k">Commentaire</div><div class="recap-v" style="font-style:italic;color:#7aada6;font-size:12px;">${comment}</div></div>`:""}
+    ${totI>0?`<div class="recap-row"><div class="recap-k">Invendus</div><div class="recap-v" style="color:#b45309;font-weight:700;">${totI} article${totI>1?"s":""}</div></div>`:""}`;
+  show("success");
+}
+function getNow(){const d=new Date();return d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric"})+" "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});}
+
+// ══ RAPPORT ════════════════════════════════════════════════
+function goRapport(){buildRapport();show("rapport");}
+function buildRapport(){
+  if(!curTournee) return;
+  const raps=rapports.filter(r=>r.tourneeId===curTournee.id&&r.dateISO===isoDate(selDate||new Date()));
+  const avecC=raps.filter(r=>r.commentaire&&r.commentaire.trim());
+  const today=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+  const totalI=raps.reduce((s,r)=>s+Object.values(r.invendus||{}).reduce((a,b)=>a+b,0),0);
+  const tableRows=raps.map(r=>{
+    const ti=Object.values(r.invendus||{}).reduce((a,b)=>a+b,0);
+    return `<div class="rp-table-row"><span style="font-weight:700;color:#007d6e;">${r.frigoId}</span><span style="color:${r.photoAvant?"#0a7a50":"#aacdc8"}">${r.photoAvant?"✓":"—"}</span><span style="color:${r.photoApres?"#0a7a50":"#aacdc8"}">${r.photoApres?"✓":"—"}</span><span style="color:${ti>0?"#b45309":"#aacdc8"};font-weight:${ti>0?700:400};">${ti>0?ti:"—"}</span></div>`;
+  }).join("");
+  const blocks=raps.map(r=>{
+    const invTags=r.invendus?CATS.flatMap(c=>c.subs?c.subs.filter(s=>(r.invendus[s.id]||0)>0).map(s=>`<span class="rp-inv-tag">${c.lbl} ${s.lbl} ×${r.invendus[s.id]}</span>`):((r.invendus[c.id]||0)>0?[`<span class="rp-inv-tag">${c.lbl} ×${r.invendus[c.id]}</span>`]:[])).join(""):"";
+    return `<div class="rp-frigo"><div class="rp-frigo-hdr"><div class="rp-frigo-id">${r.frigoId}</div><div class="rp-frigo-date">${r.date}</div></div>
+      <div class="rp-photos"><div><div class="rp-photo-lbl">Avant</div><div class="rp-photo">${r.photoAvant?`<img src="${r.photoAvant}"/>`:'<div class="rp-photo-empty">📷</div>'}</div></div><div><div class="rp-photo-lbl">Après</div><div class="rp-photo">${r.photoApres?`<img src="${r.photoApres}"/>`:'<div class="rp-photo-empty">📷</div>'}</div></div></div>
+      ${r.commentaire?`<div class="rp-comment"><div class="rp-comment-lbl">Commentaire livraison</div><div class="rp-comment-txt">${r.commentaire}</div></div>`:'<div class="rp-no-data">Aucun commentaire</div>'}
+      ${invTags?`<div class="rp-inv"><div class="rp-inv-lbl">Invendus récupérés</div><div class="rp-inv-tags">${invTags}</div></div>`:'<div class="rp-no-data">Aucun invendu</div>'}
+    </div>`;
+  }).join("");
+  document.getElementById("rapport-body").innerHTML=`
+    <div class="rp-cover"><div class="rp-logo">🍴 WELLEAT</div><div class="rp-logo-sub">Repas en Entreprise</div>
+      <div class="rp-title">Rapport de clôture<br/><b>${curTournee.name}</b></div>
+      <div class="rp-meta">Agent : ${curTournee.chauffeur} · ${today}</div></div>
+    <div class="rp-stats">
+      <div class="rp-stat"><div class="rp-stat-n">${raps.length}<span style="font-size:13px;color:#aacdc8;">/${curTournee.frigos.length}</span></div><div class="rp-stat-l">Frigos</div></div>
+      <div class="rp-stat"><div class="rp-stat-n">${raps.length*2}</div><div class="rp-stat-l">Photos</div></div>
+      <div class="rp-stat"><div class="rp-stat-n">${totalI}</div><div class="rp-stat-l">Invendus</div></div>
+    </div>
+    <div class="rp-sec">Récapitulatif</div>
+    <div class="rp-table">
+      <div class="rp-table-hdr" style="grid-template-columns:1.4fr 0.6fr 0.6fr 0.6fr;"><span>Frigo</span><span>Avant</span><span>Après</span><span>Inv.</span></div>
+      ${tableRows}
+    </div>
+    ${avecC.length>0?`<div class="rp-sec">Commentaires livraison</div>`+avecC.map(r=>`<div class="rp-comment" style="margin:0 16px 10px;"><div class="rp-comment-lbl">${r.frigoId}</div><div class="rp-comment-txt">${r.commentaire}</div></div>`).join(""):""}
+    <div class="rp-sec">Détail par frigo</div>${blocks}`;
+}
+
+// ══ ANALYTICS ══════════════════════════════════════════════
+function setPeriod(p){
+  curPeriod=p;
+  ["week","month","year"].forEach(t=>document.getElementById("ptab-"+t).classList.remove("active"));
+  document.getElementById("ptab-"+p).classList.add("active");
+  renderAnalytics();
+}
+function filteredRaps(){
+  const now=new Date();
+  return rapports.filter(r=>{
+    if(!r.dateISO) return false;
+    const d=new Date(r.dateISO);
+    if(curPeriod==="week"){const w=new Date(now);w.setDate(now.getDate()-6);w.setHours(0,0,0,0);return d>=w;}
+    else if(curPeriod==="month") return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+    else return d.getFullYear()===now.getFullYear();
+  });
+}
+function renderAnalytics(){
+  const raps=filteredRaps();
+  const now=new Date();
+  const PL={week:`7 derniers jours`,month:now.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}),year:"Année "+now.getFullYear()};
+  document.getElementById("anal-period-lbl").textContent=PL[curPeriod];
+  // KPIs
+  const aggr={};CATS.forEach(c=>{if(c.subs)c.subs.forEach(s=>aggr[s.id]={lbl:c.lbl+" "+s.lbl,v:0});else aggr[c.id]={lbl:c.lbl,v:0};});
+  let totalI=0;
+  raps.forEach(r=>{if(!r.invendus)return;Object.entries(r.invendus).forEach(([k,v])=>{if(aggr[k]){aggr[k].v+=(v||0);totalI+=(v||0);}});});
+  document.getElementById("kpi-total").textContent=totalI;
+  document.getElementById("kpi-visits").textContent=raps.length;
+  document.getElementById("kpi-avg").textContent=raps.length>0?(totalI/raps.length).toFixed(1):"0";
+  if(raps.length===0){document.getElementById("anal-content").innerHTML=`<div class="asec" style="margin:12px 16px 0;"><div class="empty-state"><div class="empty-ico">📭</div><div class="empty-txt">Aucune donnée pour cette période.<br/>Les invendus saisis apparaîtront ici.</div></div></div>`;return;}
+  // Bar chart catégories
+  const sorted=Object.values(aggr).filter(c=>c.v>0).sort((a,b)=>b.v-a.v);
+  const maxB=sorted.length>0?sorted[0].v:1;
+  const barRows=sorted.slice(0,10).map(c=>`<div class="bar-row"><div class="bar-lbl" title="${c.lbl}">${c.lbl}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(8,Math.round(c.v/maxB*100))}%"><span class="bar-fill-v">${c.v}</span></div></div></div>`).join("");
+  // Tournées
+  const t1=raps.filter(r=>r.tourneeId===1).reduce((s,r)=>s+Object.values(r.invendus||{}).reduce((a,b)=>a+b,0),0);
+  const t2=raps.filter(r=>r.tourneeId===2).reduce((s,r)=>s+Object.values(r.invendus||{}).reduce((a,b)=>a+b,0),0);
+  const maxT=Math.max(t1,t2,1);
+  // Top frigos
+  const frigoMap={};
+  raps.forEach(r=>{const ti=Object.values(r.invendus||{}).reduce((a,b)=>a+b,0);if(!frigoMap[r.frigoId])frigoMap[r.frigoId]={id:r.frigoId,t:r.tourneeName,total:0,vis:0};frigoMap[r.frigoId].total+=ti;frigoMap[r.frigoId].vis++;});
+  const topF=Object.values(frigoMap).sort((a,b)=>b.total-a.total).slice(0,8);
+  const maxF=topF.length>0?topF[0].total:1;
+  const topRows=topF.map((f,i)=>`<div class="top-row"><div class="top-rank ${i<3?"r"+(i+1):"rx"}">${i+1}</div><div class="top-info"><div class="top-id">${f.id}</div><div class="top-meta">${f.t} · ${f.vis} visite${f.vis>1?"s":""}</div></div><div class="top-bar"><div class="top-bar-fill" style="width:${Math.round(f.total/maxF*100)}%"></div></div><div class="top-num">${f.total}</div></div>`).join("");
+  // Évolution
+  const evol=buildEvol(raps);
+  document.getElementById("anal-content").innerHTML=`
+    <div class="asec"><div class="asec-title">📈 Évolution</div><canvas id="lc" height="130"></canvas></div>
+    ${sorted.length>0?`<div class="asec"><div class="asec-title">🏷️ Par catégorie</div>${barRows}</div>`:""}
+    <div class="asec"><div class="asec-title">🚚 Pierre vs Anthony</div>
+      <div class="split-grid"><div class="split-card"><div class="split-name">🟢 Pierre</div><div class="split-num">${t1}</div><div class="split-lbl">invendus</div></div><div class="split-card"><div class="split-name">🔵 Anthony</div><div class="split-num">${t2}</div><div class="split-lbl">invendus</div></div></div>
+      <div class="tbar-row"><div class="tbar-name">Pierre</div><div class="tbar-track"><div class="tbar-fill-p" style="width:${Math.round(t1/maxT*100)}%"></div></div><div class="tbar-num">${t1}</div></div>
+      <div class="tbar-row"><div class="tbar-name">Anthony</div><div class="tbar-track"><div class="tbar-fill-a" style="width:${Math.round(t2/maxT*100)}%"></div></div><div class="tbar-num">${t2}</div></div>
+    </div>
+    ${topF.length>0?`<div class="asec"><div class="asec-title">🧊 Top frigos</div>${topRows}</div>`:""}`;
+  requestAnimationFrame(()=>drawLineChart("lc",evol));
+}
+function buildEvol(raps){
+  const now=new Date();
+  if(curPeriod==="week"){
+    return Array.from({length:7},(_,i)=>{const d=new Date(now);d.setDate(now.getDate()-(6-i));const iso=isoDate(d);const v=raps.filter(r=>r.dateISO===iso).reduce((s,r)=>s+Object.values(r.invendus||{}).reduce((a,b)=>a+b,0),0);return{lbl:d.toLocaleDateString("fr-FR",{weekday:"short"}),v};});
+  } else if(curPeriod==="month"){
+    const days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+    return Array.from({length:days},(_,i)=>{const iso=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(i+1).padStart(2,"0")}`;const v=raps.filter(r=>r.dateISO===iso).reduce((s,r)=>s+Object.values(r.invendus||{}).reduce((a,b)=>a+b,0),0);return{lbl:(i+1)%5===1||i===days-1?String(i+1):"",v};});
+  } else {
+    const MN=["Jan","Fév","Mar","Avr","Mai","Jun","Jul","Aoû","Sep","Oct","Nov","Déc"];
+    return MN.map((lbl,m)=>{const v=raps.filter(r=>r.dateISO&&new Date(r.dateISO).getMonth()===m).reduce((s,r)=>s+Object.values(r.invendus||{}).reduce((a,b)=>a+b,0),0);return{lbl,v};});
+  }
+}
+function drawLineChart(id,pts){
+  const c=document.getElementById(id);if(!c)return;
+  const dpr=window.devicePixelRatio||1,W=c.offsetWidth,H=130;
+  c.width=W*dpr;c.height=H*dpr;c.style.height=H+"px";
+  const ctx=c.getContext("2d");ctx.scale(dpr,dpr);
+  const p={t:14,r:10,b:26,l:26},cw=W-p.l-p.r,ch=H-p.t-p.b;
+  const maxV=Math.max(...pts.map(x=>x.v),1);
+  // Grid
+  ctx.strokeStyle="#eaf5f2";ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=p.t+ch-(i/4)*ch;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(p.l+cw,y);ctx.stroke();if(i>0){ctx.fillStyle="#aacdc8";ctx.font="9px DM Mono,monospace";ctx.textAlign="right";ctx.fillText(Math.round(maxV*i/4),p.l-3,y+3);}}
+  // Fill
+  const g=ctx.createLinearGradient(0,p.t,0,p.t+ch);g.addColorStop(0,"rgba(0,87,125,0.16)");g.addColorStop(1,"rgba(71,161,150,0.02)");
+  ctx.beginPath();pts.forEach((pt,i)=>{const x=p.l+(i/(pts.length-1||1))*cw,y=p.t+ch-(pt.v/maxV)*ch;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.lineTo(p.l+cw,p.t+ch);ctx.lineTo(p.l,p.t+ch);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  // Line
+  ctx.beginPath();ctx.strokeStyle="#00577d";ctx.lineWidth=2.5;ctx.lineJoin="round";pts.forEach((pt,i)=>{const x=p.l+(i/(pts.length-1||1))*cw,y=p.t+ch-(pt.v/maxV)*ch;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();
+  // Dots
+  pts.forEach((pt,i)=>{const x=p.l+(i/(pts.length-1||1))*cw,y=p.t+ch-(pt.v/maxV)*ch;ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fillStyle=pt.v>0?"#00577d":"#d4ebe5";ctx.fill();if(pt.v>0){ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x,y,1.5,0,Math.PI*2);ctx.fill();}});
+  // Labels
+  ctx.fillStyle="#aacdc8";ctx.font="9px Raleway,sans-serif";ctx.textAlign="center";pts.forEach((pt,i)=>{if(!pt.lbl)return;const x=p.l+(i/(pts.length-1||1))*cw;ctx.fillText(pt.lbl,x,H-4);});
+}
+
+// ══ HISTORIQUE ═════════════════════════════════════════════
+function renderHistory(){
+  document.getElementById("hist-sub-lbl").textContent=rapports.length+" rapport"+(rapports.length>1?"s":"");
+  document.getElementById("hist-list").innerHTML=rapports.length===0
+    ?`<div class="empty-state"><div class="empty-ico">📭</div><div class="empty-txt">Aucun rapport enregistré</div></div>`
+    :rapports.map(r=>`<div class="hist-item"><div class="hist-top"><div class="hist-id">${r.frigoId}</div><div class="hist-date">${r.date||""}</div></div><div class="hist-meta">🚚 ${r.tourneeName||""}</div><div class="hist-photos">${r.photoAvant?`<img class="hist-photo" src="${r.photoAvant}"/>`:'<div class="hist-no-photo">📷</div>'}${r.photoApres?`<img class="hist-photo" src="${r.photoApres}"/>`:'<div class="hist-no-photo">📷</div>'}</div>${r.commentaire?`<div class="hist-comment">💬 ${r.commentaire}</div>`:""}</div>`).join("");
+}
+
+// ══ INIT ════════════════════════════════════════════════════
+initApp();
+</script>
+</body>
+</html>
